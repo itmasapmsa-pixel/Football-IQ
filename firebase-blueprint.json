@@ -1,0 +1,307 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "User Public Profile",
+      "description": "Public manager identity visible to friends and competition leaderboards (zero PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "avatarUrl": { "type": "string", "maxLength": 512 },
+        "managerTitle": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "favoriteClub": { "type": "string", "maxLength": 64 },
+        "favoriteLeague": { "type": "string", "maxLength": 64 },
+        "level": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "totalPoints": { "type": "integer" },
+        "trophiesCount": { "type": "integer" },
+        "achievements": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "managerTitle", "level", "xp", "totalPoints", "trophiesCount", "createdAt", "updatedAt"]
+    },
+    "UserPrivateAccount": {
+      "title": "User Private Account",
+      "description": "PII-isolated private manager settings and verified email.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "notificationsEnabled": { "type": "boolean" },
+        "preferredLeagueId": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "notificationsEnabled", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "Username Reservation",
+      "description": "Guarantees unique lowercase @username mapping to user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handle": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "handle", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "Friend Request",
+      "description": "Pending or resolved friend invitation between managers.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "fromDisplayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromUsername", "fromDisplayName", "toUid", "toUsername", "status", "createdAt", "updatedAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Accepted mutual friendship record with deterministic sorted pair ID.",
+      "type": "object",
+      "properties": {
+        "pairId": { "type": "string", "minLength": 3, "maxLength": 260 },
+        "userA": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userB": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userAName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "userBName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "userAUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "userBUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pairId", "userA", "userB", "userAName", "userBName", "userAUsername", "userBUsername", "createdAt"]
+    },
+    "Competition": {
+      "title": "Private Fantasy Competition",
+      "description": "Multiplayer Best XI league or battle created by a manager.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "type": { "type": "string", "enum": ["friends_league", "weekly_battle", "monthly_championship", "season_championship", "head_to_head", "custom"] },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "inviteCode": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[A-Z0-9\\-]+$" },
+        "allowedCompetitionIds": { "type": "array" },
+        "scoringRules": { "type": "object" },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "endDate": { "type": "string", "maxLength": 32 },
+        "entryDeadline": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["open", "locked", "live", "completed"] },
+        "memberCount": { "type": "integer" },
+        "maxMembers": { "type": "integer" },
+        "isPrivate": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "ownerUid", "ownerUsername", "inviteCode", "allowedCompetitionIds", "scoringRules", "startDate", "endDate", "entryDeadline", "status", "memberCount", "maxMembers", "isPrivate", "createdAt", "updatedAt"]
+    },
+    "CompetitionMember": {
+      "title": "Competition Member",
+      "description": "Participant standing and Best XI linkage inside a competition.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "avatarUrl": { "type": "string", "maxLength": 512 },
+        "role": { "type": "string", "enum": ["owner", "member"] },
+        "teamId": { "type": "string", "maxLength": 128 },
+        "teamName": { "type": "string", "maxLength": 64 },
+        "totalPoints": { "type": "integer" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "role", "totalPoints", "joinedAt", "updatedAt"]
+    },
+    "InviteCode": {
+      "title": "Competition Invite Code",
+      "description": "Direct lookup code mapping short invite string to a competition.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[A-Z0-9\\-]+$" },
+        "competitionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "competitionName": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "competitionId", "competitionName", "ownerUid", "createdAt"]
+    },
+    "FantasyTeam": {
+      "title": "Best XI Fantasy Team",
+      "description": "Persistent Best XI formation, eligible players, and captaincy.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "competitionId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "formation": { "type": "string", "enum": ["4-3-3", "4-4-2", "3-5-2", "4-2-3-1", "3-4-3"] },
+        "players": { "type": "array" },
+        "captainId": { "type": "string", "maxLength": 128 },
+        "viceCaptainId": { "type": "string", "maxLength": 128 },
+        "budgetUsed": { "type": "number" },
+        "budgetLimit": { "type": "number" },
+        "isLocked": { "type": "boolean" },
+        "totalPoints": { "type": "integer" },
+        "scoreStatus": { "type": "string", "enum": ["pending", "provisional", "final"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "ownerUsername", "name", "formation", "players", "isLocked", "totalPoints", "scoreStatus", "createdAt", "updatedAt"]
+    },
+    "PointLedger": {
+      "title": "Fantasy Point Ledger",
+      "description": "Reproducible scoring audit record for a Best XI squad.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "competitionId": { "type": "string", "maxLength": 128 },
+        "eventHash": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "totalPoints": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "provisional", "final"] },
+        "breakdown": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "teamId", "eventHash", "totalPoints", "status", "breakdown", "createdAt"]
+    },
+    "Notification": {
+      "title": "Manager Notification",
+      "description": "User-scoped notification for friend requests, league invites, and scoring updates.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["friend_request", "league_invite", "score_update", "announcement"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "body", "read", "createdAt"]
+    },
+    "PlatformConfig": {
+      "title": "Platform Configuration",
+      "description": "Global platform announcements and Admin-controlled Demo Mode switch.",
+      "type": "object",
+      "properties": {
+        "demoModeEnabled": { "type": "boolean" },
+        "announcementTitle": { "type": "string", "maxLength": 120 },
+        "announcementBody": { "type": "string", "maxLength": 400 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["demoModeEnabled", "updatedBy", "updatedAt"]
+    },
+    "AdminAuditLog": {
+      "title": "Admin Audit Log",
+      "description": "Immutable trail of administrative actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetType", "createdAt"]
+    },
+    "ReportedAccount": {
+      "title": "Reported Account",
+      "description": "User moderation report reviewed by administrators.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "dismissed", "actioned"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "reportedUid", "reportedUsername", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Explicit RBAC record granting admin privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public manager profile documents (zero PII)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateAccount" },
+      "description": "Owner/Admin-only private account data and email."
+    },
+    "/usernames/{handle}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique lowercase manager username directory."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend requests between verified users."
+    },
+    "/friendships/{pairId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Accepted mutual friendships."
+    },
+    "/competitions/{compId}": {
+      "schema": { "$ref": "#/entities/Competition" },
+      "description": "Private and public multiplayer Best XI competitions."
+    },
+    "/competitions/{compId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/CompetitionMember" },
+      "description": "Competition roster and live leaderboard rows."
+    },
+    "/inviteCodes/{code}": {
+      "schema": { "$ref": "#/entities/InviteCode" },
+      "description": "Short unique invitation codes for private leagues."
+    },
+    "/fantasyTeams/{teamId}": {
+      "schema": { "$ref": "#/entities/FantasyTeam" },
+      "description": "Saved Best XI tactical squads."
+    },
+    "/pointLedgers/{ledgerId}": {
+      "schema": { "$ref": "#/entities/PointLedger" },
+      "description": "Reproducible scoring history and per-player point breakdowns."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user notifications."
+    },
+    "/platformConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Global platform announcements and Demo Mode switch."
+    },
+    "/adminAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Admin-only audit trail."
+    },
+    "/reportedAccounts/{reportId}": {
+      "schema": { "$ref": "#/entities/ReportedAccount" },
+      "description": "Moderation reports submitted by users and resolved by admins."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted RBAC admin lookup collection."
+    }
+  }
+}

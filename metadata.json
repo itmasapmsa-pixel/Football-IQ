@@ -1,0 +1,6 @@
+{
+  "name": "FOOTBALL IQ",
+  "description": "Ultimate Global Football Intelligence, Indian & Kerala Football Hub, Live Match Centre, Friends Multiplayer Best XI Platform, and AI Tactical Analyst.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
